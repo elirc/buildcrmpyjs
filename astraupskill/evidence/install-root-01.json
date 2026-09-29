@@ -1,0 +1,9 @@
+{
+  "command": ["npm.cmd", "install"],
+  "cwd": "stage/5d5120e98c41",
+  "status": "complete",
+  "exitCode": 0,
+  "passed": true,
+  "log": "install-root-01.log",
+  "capture": "Actual install terminal output preserved after the authorized one-time workspace install; no second install was run."
+}
