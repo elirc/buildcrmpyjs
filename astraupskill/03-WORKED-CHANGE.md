@@ -15,9 +15,15 @@ export const registerSchema = z.object({
   password: z.string().min(8).max(72),
   firstName: z.string().min(1).max(60),
   lastName: z.string().min(1).max(60),
-  role: z.never().optional()
-}).strict();
+  role: z.unknown().optional()
+}).strict().superRefine((value, ctx) => {
+  if ("role" in value && value.role !== undefined) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["role"], message: "role cannot be set during registration" });
+  }
+});
 ```
+
+Why declare `role` at all? Without the key, `.strict()` would still reject it — but as a generic "unrecognized key" error. Declaring it and refusing it in `superRefine` names the policy in the error message, and the `path: ["role"]` entry lets the frontend attach the message to the right field.
 
 The service has a separate defense. Its public input has no role property and its Prisma data has `role: "READ_ONLY"`. This is an executable policy, not a comment: the test casts a runtime object containing `SYSTEM_ADMIN` into the method input and still asserts the Prisma create call receives `READ_ONLY`. The cast is confined to a regression test that models an untyped JavaScript caller; application TypeScript callers cannot normally supply the field.
 
